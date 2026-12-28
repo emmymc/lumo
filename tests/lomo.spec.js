@@ -112,3 +112,25 @@ test('olvidé mi contraseña: cambiarla y volver a iniciar sesión', async ({ pa
   await page.goto(U + '#ajustes'); await page.click('[data-a=salir]'); await expect(page.locator('#dE')).toBeVisible();
   await page.goto(seguir); await expect(page.locator('#eClave')).toBeVisible(); expect(page.url()).not.toContain('clave');
 });
+test('recordatorios: horas distintas por día y varias en un mismo día', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const correo = await crea(page); await page.goto(U + '#ajustes-avisos'); await page.click('[data-k=avisar]');
+  const dia = d => page.locator('.hrs').nth(d), horas = d => dia(d).locator('input').evaluateAll(x => x.map(i => i.value));
+  expect(await horas(6)).toEqual(['21:00']);
+  await dia(0).locator('input').fill('07:30'); await page.click('#hrM0'); expect(await horas(0)).toEqual(['07:30', '21:00']); expect(await horas(1)).toEqual(['21:00']);
+  await dia(3).locator('[data-a=hrX]').click(); await expect(dia(3)).toContainText('Sin aviso'); await page.click('#hrM3'); expect(await horas(3)).toEqual(['21:00']);
+  await dia(1).locator('[data-a=hrX]').click(); await page.click('#hrM1'); expect(await horas(1)).toEqual(['07:30', '21:00']);
+  await page.click('#hr_1_0'); await page.fill('#hr_1_0', '22:15'); await page.locator('.ajp h2').click(); await expect.poll(() => horas(1)).toEqual(['21:00', '22:15']);
+  await dia(1).locator('[data-a=hrX]').first().click(); expect(await horas(1)).toEqual(['22:15']);
+  const { localId, idToken } = await entra(correo), nube = async () => (await lee(`users/${localId}/ajustes/perfil`, idToken)).j.fields?.avisoHoras?.mapValue.fields;
+  await expect.poll(async () => (await nube())?.[1].arrayValue.values?.map(v => v.stringValue)).toEqual(['22:15']); expect(Object.keys(await nube())).toHaveLength(7);
+  await page.reload(); await expect.poll(() => horas(0)).toEqual(['07:30', '21:00']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  for (let d = 0; d < 7; d++) while (d < 6 && await dia(d).locator('[data-a=hrX]').count()) await dia(d).locator('[data-a=hrX]').first().click();
+  await dia(6).locator('[data-a=hrX]').click(); expect(await horas(6)).toEqual(['21:00']);
+});
+test('recordatorios: respeta la hora y los días guardados antes', async ({ page }) => {
+  await crea(page); await page.goto(U + '#ajustes-avisos');
+  await page.evaluate(() => firebase.firestore().doc(`users/${firebase.auth().currentUser.uid}/ajustes/perfil`).update({ avisar: true, avisoHora: '20:00', avisoDias: [1, 4] })); await expect(page.locator('.hrs')).toHaveCount(7);
+  expect(await page.locator('.hrs').evaluateAll(x => x.map(r => [...r.querySelectorAll('input')].map(i => i.value).join()))).toEqual(['', '20:00', '', '', '20:00', '', '']);
+});
