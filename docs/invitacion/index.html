@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Te invito a Lomo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Un librero para lo que lees, lo que quieres comprar y las frases que quieres guardar. Gratis para iPhone, Android, Mac y Windows.">
+<meta name="theme-color" content="#1f4636">
+<!-- Vista previa del enlace en WhatsApp, iMessage, Instagram, Facebook -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lomo"><meta property="og:locale" content="es_LA">
+<meta property="og:title" content="Te invito a Lomo">
+<meta property="og:description" content="Un librero para lo que lees, lo que quieres comprar y las frases que quieres guardar. Gratis.">
+<meta property="og:url" content="https://emmymc.github.io/lumo/invitacion/">
+<meta property="og:image" content="https://emmymc.github.io/lumo/invitacion/vista-previa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lomo: un gatito entre libros">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Al agregar esta página al inicio del iPhone, el manifiesto hace que se abra la app -->
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Lomo">
+<link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-64.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estilos.css">
+<style>
+/* Colores, letras, gatito y órbita vienen de estilos.css, el mismo de la app */
+body{padding-bottom:0}
+.ent{min-height:min(100dvh,860px)}
+.esc .cen{--k:1.36}.gir{animation:mece 16s ease-in-out infinite alternate!important}
+.for{padding-block:44px}
+.inv{width:min(100%,430px);display:grid;justify-items:start}
+.ico{width:76px;height:76px;border-radius:22.5%;display:block;box-shadow:0 14px 24px -12px #3a141299}
+.inv h1{font-size:clamp(46px,5.2vw,64px);margin-top:20px}.inv>p{margin-top:14px;color:var(--gris);font-size:17px}
+.inv .seg{margin:26px 0 20px;max-width:100%}
+.apa{width:100%;min-height:268px;display:grid;align-content:start;justify-items:start;gap:16px}
+.apa .b svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.apa small{font-size:15px;color:var(--gris);line-height:1.5}
+.pas{margin:0;padding:0;list-style:none;counter-reset:p;width:100%}.pas li{counter-increment:p;display:flex;gap:16px;align-items:baseline;padding:9px 0;font-size:17px}.pas li+li{border-top:1px solid var(--linea)}.pas li::before{content:counter(p);font:400 27px/1 var(--se);color:var(--vino);min-width:14px}
+.pas svg{width:19px;height:19px;vertical-align:-3px;margin-left:3px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qr{display:flex;gap:20px;align-items:center}.qr svg{width:124px;height:124px;flex:none;padding:10px;background:#fffcf6;color:#221a18;border-radius:12px;box-shadow:0 0 0 1px var(--soft)}
+/* Los teléfonos van parados sobre una tabla, como los libros */
+.mir{padding-block:76px 84px;overflow:clip}.mir h2{font-size:clamp(38px,5vw,56px)}
+.tab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 26px;margin-top:40px}
+.tab figure{margin:0;display:grid;grid-template-rows:auto 1fr;position:relative}
+.tab .tel{padding:6px 6px 0;border-radius:26px 26px 0 0;background:#221a18;box-shadow:0 16px 30px -14px #3a141299;transition:transform .25s}
+.tab .tel img{display:block;width:100%;height:auto;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:20px 20px 0 0}
+@media(hover:hover){.tab figure:hover .tel{transform:translateY(-7px)}}
+.tab figcaption{border-top:9px solid var(--board);margin-inline:-13px;padding:18px 13px 0;position:relative;z-index:1}
+.tab b{font:400 27px/1.1 var(--se);display:block}.tab span{display:block;margin-top:5px;font-size:15px;line-height:1.45;color:var(--gris)}
+.pie{border-top:1px solid var(--linea);padding-block:22px 34px}.pie .w{display:flex;flex-wrap:wrap;gap:0 28px}.pie a{color:inherit;display:inline-flex;align-items:center}
+@media(max-width:1000px){.tab{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(62vw,250px);overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1*max(18px,3.4vw));padding:10px max(18px,3.4vw) 14px;scrollbar-width:none;scroll-padding-left:18px}.tab::-webkit-scrollbar{display:none}.tab figure{scroll-snap-align:start}}
+@media(max-width:860px){.ent{min-height:0;grid-template-rows:min(40dvh,330px) auto}.esc .cen{--k:.86}.for{padding:28px 20px 40px}.ico{width:64px;height:64px}.inv{width:min(100%,480px)}.inv h1{font-size:46px;margin-top:16px}.inv .seg{width:100%;margin-block:22px 18px}.inv .seg button{flex:1 1 auto;padding:6px 8px}.apa{min-height:0}.apa .b{width:100%}.mir{padding-block:52px 56px}.tab{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.gir{animation:none!important}.tab .tel{transition:none}}
+</style></head><body data-v="invitacion">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rug" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
+<main>
+<div class="ent">
+<div class="esc"><div class="cen"><div class="ani"></div><div class="gir" id="eGir"></div></div><div id="eGatito"></div></div>
+<div class="for"><div class="inv">
+<img class="ico" src="icono-256.png" alt="" width="76" height="76">
+<h1>Te invito a Lomo</h1>
+<p>Un librero para lo que lees, lo que quieres comprar y las frases que quieres guardar. Gratis.</p>
+<div class="seg" role="group" aria-label="¿Dónde la quieres?"><button data-p="iphone">iPhone</button><button data-p="android">Android</button><button data-p="mac">Mac</button><button data-p="windows">Windows</button></div>
+<div class="apa" id="apa" aria-live="polite"></div>
+</div></div>
+</div>
+<section class="mir"><div class="w"><h2>Por dentro</h2>
+<div class="tab" tabindex="0" role="group" aria-label="Pantallas de Lomo">
+<figure><div class="tel"><img src="app-inicio.jpg" alt="Inicio: el libro actual rodeado por los demás" width="585" height="1050"></div><figcaption><b>Inicio</b><span>El libro que lees y la página por la que vas.</span></figcaption></figure>
+<figure><div class="tel"><img src="app-librero.jpg" alt="Librero: los libros parados en estantes" width="585" height="1050"></div><figcaption><b>Librero</b><span>Tus libros por estado, género o autor. Sube un PDF o EPUB y léelo ahí.</span></figcaption></figure>
+<figure><div class="tel"><img src="app-comprar.jpg" alt="Por comprar: un gatito en una bolsa de libros" width="585" height="1050"></div><figcaption><b>Comprar</b><span>Los que quieres ya y los de algún día, con su precio.</span></figcaption></figure>
+<figure><div class="tel"><img src="app-notas.jpg" alt="Notas y frases: un gatito escribiendo en un cuaderno" width="585" height="1050"></div><figcaption><b>Notas</b><span>Frases, apuntes y resaltados de cada libro.</span></figcaption></figure>
+<figure><div class="tel"><img src="app-estadisticas.jpg" alt="Estadísticas del mes, con páginas y días leyendo" width="585" height="1050"></div><figcaption><b>Estadísticas</b><span>Páginas, días y libros de cada mes y del año.</span></figcaption></figure>
+</div></div></section>
+</main>
+<footer class="pie"><div class="w"><a class="lk" href="../">Usar en el navegador</a><a class="lk" href="../legal/#privacidad">Privacidad</a><a class="lk" href="../legal/#terminos">Términos</a></div></footer>
+<script src="../arte.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), ua = navigator.userAgent, R = 'https://github.com/emmymc/lumo/releases/latest/download/';
+const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/i.test(ua), tel = ios || and;
+const BAJA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.500v11M7.500 11l4.500 4.500 4.500-4.500M5 19.500h14"/></svg>', COMP = '<svg viewBox="0 0 24 24" aria-label="(un cuadro con una flecha hacia arriba)" role="img"><path d="M12 14.500V3.500M8 7l4-3.500L16 7M8 10.500H6.500a1.500 1.500 0 0 0-1.500 1.500v7a1.500 1.500 0 0 0 1.500 1.500h11a1.500 1.500 0 0 0 1.500-1.500v-7a1.500 1.500 0 0 0-1.500-1.500H16"/></svg>';
+const QR = '<svg role="img" aria-label="Código QR de esta página" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#221a18" d="M0 0.5h7m3 0h1m5 0h5m1 0h7M0 1.5h1m5 0h1m2 0h1m2 0h2m1 0h2m1 0h1m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m3 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h4m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m3 0h1m2 0h1m1 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h1m2 0h3m2 0h1M0 8.5h1m1 0h5m3 0h9m3 0h5M0 9.5h3m2 0h1m2 0h2m3 0h1m2 0h9m3 0h1M0 10.5h3m2 0h2m3 0h8m2 0h1m1 0h3M2 11.5h4m2 0h4m2 0h2m4 0h1m4 0h1m1 0h1M2 12.5h3m1 0h6m1 0h2m2 0h1m2 0h1m2 0h1m1 0h2M0 13.5h1m2 0h1m3 0h1m1 0h3m1 0h1m2 0h9m3 0h1M0 14.5h11m1 0h4m5 0h1m1 0h4M0 15.5h1m1 0h2m1 0h1m1 0h1m3 0h1m4 0h1m1 0h1m3 0h2m3 0h1M0 16.5h1m3 0h1m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m3 0h2M0 17.5h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h1m1 0h6m6 0h3m1 0h1M0 19.5h1m3 0h1m3 0h1m1 0h1m3 0h1m1 0h1m3 0h4m3 0h1M0 20.5h1m2 0h1m2 0h1m1 0h4m5 0h1m2 0h5m1 0h3M8 21.5h2m1 0h3m2 0h5m3 0h5M0 22.5h7m5 0h5m2 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h5m1 0h3M0 25.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h4m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h3m2 0h8M0 27.5h1m5 0h1m2 0h1m4 0h1m1 0h1m3 0h1m2 0h3m1 0h1M0 28.5h7m1 0h4m2 0h1m2 0h3m2 0h3m1 0h1"/></svg>';
+const boton = (f, n) => `<a class="b xl" href="${R}${f}">${BAJA}Descargar para ${n}</a>`;
+const CLAVE = '<small>Al entrar, usa tu correo y contraseña: el enlace que llega por correo abre en el navegador, no en la app.</small>';
+const qr = `<div class="qr">${QR}<p>Escanéalo con la cámara de tu teléfono para seguir ahí.</p></div>`;
+const P = {
+  iphone: () => (tel ? '' : qr) + (/Instagram|FBAN|FBAV|Line\/|GSA\//.test(ua) ? '<p>Primero abre esta página en Safari: toca los tres puntos y escoge <b>Abrir en Safari</b>.</p>' : '') + `<ol class="pas"><li><span>En Safari, toca <b>Compartir</b> ${COMP}. Si no lo ves, está en los tres puntos</span></li><li><span>Escoge <b>Agregar a pantalla de inicio</b></span></li><li><span>Abre Lomo desde su icono</span></li></ol><small>En iPad se hace igual.</small>` + CLAVE,
+  android: () => (tel ? '' : qr) + boton('Lomo-Android.apk', 'Android') + '<small>Al abrir el archivo, Android puede pedirte permiso para instalar apps desde el navegador. Actívalo y toca <b>Instalar</b>. Para Android 10 o más nuevo.</small>' + CLAVE,
+  mac: () => boton('Lomo-Mac.dmg', 'Mac') + '<small>Abre el archivo y arrastra Lomo a Aplicaciones. Si dice que no se puede verificar, ve a Configuración del Sistema, Privacidad y seguridad, y toca <b>Abrir de todas formas</b>.</small>' + CLAVE,
+  windows: () => boton('Lomo-Windows.exe', 'Windows') + '<small>Si sale un aviso azul, toca <b>Más información</b> y luego <b>Ejecutar de todas formas</b>. Para Windows 10 y 11.</small>' + CLAVE
+};
+const auto = ios ? 'iphone' : and ? 'android' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'iphone';
+const pon = p => { $('apa').innerHTML = P[p](); document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p)); };
+document.querySelector('.seg').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { history.replaceState(null, '', '#' + b.dataset.p); pon(b.dataset.p); } };
+const hash = () => pon(Object.hasOwn(P, location.hash.slice(1)) ? location.hash.slice(1) : auto); addEventListener('hashchange', hash); hash();
+$('eGir').innerHTML = ['dracula', 'emma', 'moby', 'esperanzas', 'franken', 'orgullo', '1984'].map((x, i) => `<div class="cov" style="--g:${i * 360 / 7}deg"><img src="../portadas/${x}.jpg" alt=""></div>`).join('');
+$('eGatito').innerHTML = Arte.gato({ pose: 'lee', hora: 'noche' });
+/* El gatito deja de leer y te mira, igual que en la app */
+const g = $('eGatito').firstElementChild; let t;
+g.addEventListener('pointerenter', e => e.pointerType === 'mouse' && g.classList.add('oye')); g.addEventListener('pointerleave', e => e.pointerType === 'mouse' && g.classList.remove('oye'));
+g.addEventListener('click', e => { if (e.pointerType !== 'mouse') { clearTimeout(t); g.classList.add('oye'); t = setTimeout(() => g.classList.remove('oye'), 2200); } });
+}
+</script>
+</body></html>
