@@ -68,7 +68,7 @@ test('enlace abierto en otro dispositivo pide el correo', async ({ page, browser
 });
 test('cambiar contraseña y borrar la cuenta con sus datos', async ({ page }) => {
   const correo = await crea(page); await libro(page, 'Se va', path.join(__dirname, '../docs/portadas/moby.jpg')); await page.goto(U + '#ajustes-clave');
-  await page.fill('#cla_a', CL); await page.fill('#cla_n', 'otraclave9'); await page.fill('#cla_r', 'otraclave9'); await page.press('#cla_r', 'Enter'); await expect(page.locator('#toast')).toContainText('Contraseña cambiada');
+  await page.fill('#cla_a', CL); await page.fill('#cla_n', 'otraclave9'); await page.fill('#cla_r', 'otraclave9'); await page.click('.cla button.b'); await expect(page.locator('#toast')).toContainText('Contraseña cambiada');
   const { localId } = await entra(correo, 'otraclave9'); expect(localId).toBeTruthy();
   await page.goto(U + '#ajustes-perfil'); await page.click('[data-a=bcta]'); await page.screenshot({ path: 'test-results/borrar.png' }); await page.fill('#bctaC', 'mala12345'); await page.click('[data-a=bctaS]'); await expect(page.locator('#bctaF')).toContainText('no es esa');
   await page.fill('#bctaC', 'otraclave9'); await page.click('[data-a=bctaS]'); await expect(page.locator('#dE')).toBeVisible();
@@ -87,4 +87,13 @@ test('traer los datos del Lomo anterior, sin pisar lo nuevo', async ({ page }) =
   await page.goto(U + '#librero'); await expect(page.locator('#v-librero .sl[data-bk]')).toHaveCount(n); await page.waitForTimeout(500); if (process.env.PAQUETE) await page.screenshot({ path: '/home/user/shots/traido.png' });
   const x = Object.values(d.libros).filter(b => b.archivo).pop(); await page.click(`.spine[aria-label^="${x.titulo}"]`); await page.waitForTimeout(500); await page.click('#dL [data-a=leer]'); await page.waitForFunction(() => { const s = document.getElementById('rStage'); return s.textContent.trim().length > 5 || [...s.querySelectorAll('img')].some(i => i.naturalWidth > 50); }, null, { timeout: 15000 });
   if (process.env.PAQUETE) { await page.waitForTimeout(1200); await page.screenshot({ path: '/home/user/shots/leido.png' }); }
+});
+test('el gatito no se mueve de su sitio al taparse los ojos', async ({ page }) => {
+  const sitio = s => page.locator(s + ' svg').evaluate(v => { const r = v.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map(Math.round).join(); });
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(U); await page.click('[data-p=crear]'); await page.focus('#eCorreo'); const a = await sitio('#eGatito');
+    await page.focus('#eClave'); await expect(page.locator('#eGatito svg')).toHaveClass(/tapa/); expect(await sitio('#eGatito')).toBe(a);
+    await page.click('[data-e=ver]'); await expect(page.locator('#eGatito svg')).toHaveClass(/espia/); expect(await sitio('#eGatito')).toBe(a);
+    await page.click('[data-e=ver]'); await expect(page.locator('#eGatito svg')).toHaveClass(/tapa/); expect(await sitio('#eGatito')).toBe(a);
+  }
 });
