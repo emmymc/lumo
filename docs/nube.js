@@ -51,13 +51,16 @@ window.Nube = (() => {
     return !!r.additionalUserInfo?.isNewUser;
   }
   let enlace = porEnlace;
+  /* Botón «Continuar» de la página de Firebase, después de guardar la contraseña nueva: vuelve a Lomo listo para entrar */
+  const vuelta = () => ({ url: location.origin + location.pathname + (prueba ? '?emulador&clave' : '?clave') });
   (async () => {
     await new Promise(r => { const q = auth.onAuthStateChanged(() => { q(); r(); }); });
     if (enlace && auth.currentUser) { enlace = null; sinEnlace(); }
     let correo = ''; try { correo = localStorage.lomoCorreo || ''; } catch { }
     if (enlace && correo) try { return supo({ dentro: true, nuevo: await completa(correo) }); }
       catch { enlace = null; sinEnlace(); return supo({ falla: 'Ese enlace ya se usó o venció. Pide otro.' }); }
-    supo(enlace ? { falla: 'Escribe tu correo otra vez para terminar de entrar.' } : { dentro: !!auth.currentUser });
+    const clave = /[?&]clave\b/.test(location.search); if (clave) sinEnlace();
+    supo(enlace ? { falla: 'Escribe tu correo otra vez para terminar de entrar.' } : { dentro: !!auth.currentUser, clave });
   })();
 
   const clave = () => auth.currentUser?.providerData.some(p => p.providerId === 'password');
@@ -77,9 +80,9 @@ window.Nube = (() => {
     async entrar(correo, c) { await junta(auth.signInWithEmailAndPassword(correo, c)); },
     async crear(correo, c) { await auth.createUserWithEmailAndPassword(correo, c); },
     /* No decimos si el correo tiene cuenta o no */
-    async olvido(correo) { try { await auth.sendPasswordResetEmail(correo); } catch (e) { if (e.code !== 'auth/user-not-found') throw e; } },
+    async olvido(correo) { try { await auth.sendPasswordResetEmail(correo, vuelta()); } catch (e) { if (e.code !== 'auth/user-not-found') throw e; } },
     async cambiarClave(actual, nueva) { await confirmaClave(actual); await auth.currentUser.updatePassword(nueva); },
-    async cambiarCorreo(correo) { await auth.currentUser.verifyBeforeUpdateEmail(correo); },
+    async cambiarCorreo(correo) { await auth.currentUser.verifyBeforeUpdateEmail(correo, vuelta()); },
     salir: () => cierra(async () => {
       if (navigator.onLine) await Promise.race([fs.waitForPendingWrites(), new Promise(r => setTimeout(r, 5000))]);
       await auth.signOut();

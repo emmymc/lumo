@@ -104,3 +104,11 @@ test('la versión está al día y una página vieja se actualiza sola', async ({
   await page.goto(U); await expect.poll(() => vistas).toBe(2); await expect(page.locator('#dE')).toBeVisible(); await expect(page.locator('#vieja')).toHaveCount(0);
   expect(await page.locator('link[href^="estilos.css"]').getAttribute('href')).toBe('estilos.css?v=' + v); await page.waitForTimeout(800); expect(vistas).toBe(2);
 });
+test('olvidé mi contraseña: cambiarla y volver a iniciar sesión', async ({ page }) => {
+  const correo = await crea(page); await page.goto(U + '#ajustes'); await page.click('[data-a=salir]'); await page.click('[data-p=clave]'); await page.click('[data-p=olvido]'); await page.fill('#eCorreo', correo); await page.click('#eIr');
+  await expect(page.locator('#eForma h1')).toHaveText('Revisa tu correo'); await expect(page.locator('#eIr')).toHaveText('Iniciar sesión'); if (process.env.FOTO) await page.screenshot({ path: process.env.FOTO });
+  const o = await codigo(correo, 'PASSWORD_RESET'), seguir = new URL(o.oobLink).searchParams.get('continueUrl'); expect(seguir).toContain('clave'); await fetch(o.oobLink + '&newPassword=nuevaclave7');
+  await page.click('#eIr'); await expect(page.locator('#eCorreo')).toHaveValue(correo); await page.fill('#eClave', 'nuevaclave7'); await page.click('#eIr'); await expect(page.locator('#dE')).toBeHidden();
+  await page.goto(U + '#ajustes'); await page.click('[data-a=salir]'); await expect(page.locator('#dE')).toBeVisible();
+  await page.goto(seguir); await expect(page.locator('#eClave')).toBeVisible(); expect(page.url()).not.toContain('clave');
+});

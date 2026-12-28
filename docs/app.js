@@ -424,7 +424,7 @@ S.v0=location.hash;
 function start(s){if(s?.S){Object.assign(S,s.S);rest=s.d;for(const[i,v]of s.F||[]){const e=$(i);if(i==='fgenero')ponGenero(v);if(e){e.value=v;if(e.value!==v)e._w=v}}if(s.fo){fv();$('fT').textContent=S.edit?'Editar libro':'Añadir libro';$('dF').showModal()}}
   try{window.claude?.hot?.snapshot(snap)}catch{}draw();if(Cuenta.muestra){boot();if(location.hash==='#entrar')Entrada.abre();return}
   Nube.alLlegar(draw);Cuenta.lista.then(()=>{S.sesion=Cuenta.correo;Entrada.entro();boot()});
-  Cuenta.estado.then(e=>{if(!e.dentro)Entrada.abre('entrar',e.falla);else if(e.nuevo)Entrada.abre('nombre')})}
+  Cuenta.estado.then(e=>{if(!e.dentro)Entrada.abre(e.clave?'clave':'entrar',e.falla);else if(e.nuevo)Entrada.abre('nombre')})}
 const aviso=t=>{$('aviso').hidden=!t;$('avisoT').textContent=t||''};
 async function boot(){
   const tm=setTimeout(()=>aviso('Tu librero está tardando en cargar. Sigo intentando.'),10000);
