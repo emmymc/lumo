@@ -225,6 +225,17 @@ const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'
 const horasAv=p=>DIAS.map((_,d)=>p.avisoHoras?[...p.avisoHoras[d]||[]]:(p.avisoDias||[0,1,2,3,4,5,6]).includes(d)?[p.avisoHora||'21:00']:[]);
 const guardaAv=h=>guardaP({avisoHoras:Object.fromEntries(h.map((x,d)=>[d,x]))});
 const proxAv=p=>{const a=new Date(),hs=horasAv(p),ya=mm(a.getHours()-1)+':'+mm(a.getMinutes()-1);for(let i=0;i<8;i++){const d=(a.getDay()+6+i)%7,h=hs[d].sort().find(x=>i||x>ya);if(h)return `${['Hoy','Mañana'][i]||DIAS[d]}, ${fhora(h)}`}return ''};
+const textoAv=(m=t=>t)=>{const c=enOrden('leyendo',L().filter(b=>b.estado==='leyendo'))[0],pg=c&&+c.pagina;return c?pg&&c.unidad!=='pct'?`Te guardé la página ${pg} de ${m(c.titulo)}.`:`${m(c.titulo)} te está esperando.`:'¿Qué leemos hoy?'};
+const datosAv=(p=perfil())=>({gato:p.gatoNombre||'Lomo',pelaje:p.gatoColor||'tinta',texto:textoAv(),horas:p.avisar?horasAv(p).map(h=>[...new Set(h)].sort()):DIAS.map(()=>[])});
+/* Qué pasa con los avisos en el aparato que se está usando */
+const avEste=()=>{const s=Avisos.estado,t=x=>`<p class="sm gri">${x}</p>`,b=x=>`<div><button class="b" data-a="avOn" ${x?'disabled':''}>${x||'Recibir avisos en este aparato'}</button></div>`;return `<div class="avE" role="status">${{
+  sin:t('Te van a llegar así, como notificación, aunque Lomo esté cerrado. Todavía no se envían.'),
+  falta:t('Te llegan así, como notificación, aunque Lomo esté cerrado. Actívalos en cada teléfono o computadora donde los quieras.')+b(),ocupado:t('Te llegan así, como notificación, aunque Lomo esté cerrado. Actívalos en cada teléfono o computadora donde los quieras.')+b('Activando…'),
+  listo:t('Este aparato recibe los avisos, aunque Lomo esté cerrado.')+'<div class="row"><button class="lk" data-a="avPr">Enviar uno de prueba</button><button class="lk" data-a="avNo">No recibir aquí</button></div>',
+  ios:t('En iPhone y iPad los avisos llegan solo si Lomo está en tu pantalla de inicio. En Safari, toca Compartir y luego Agregar a pantalla de inicio. Abre Lomo desde ese icono y actívalos aquí.'),
+  app:t(window.LomoAndroid?'Esta app todavía no recibe avisos. Abre Lomo en Chrome, en este mismo teléfono, y actívalos ahí.':'Esta app todavía no recibe avisos. Abre Lomo en tu navegador y actívalos ahí.'),
+  bloqueado:t('Las notificaciones de Lomo están bloqueadas en este aparato. Permítelas en los ajustes del navegador o del teléfono y vuelve a abrir Lomo.'),
+  no:t('Este navegador no puede recibir avisos. Abre Lomo en Chrome, Edge o Safari.')}[s]||''}</div>`};
 const metas=()=>D.ajustes.get('metas')||{},metaA=()=>{const y=now0.getFullYear();return S.ma||(!+metas()['y'+y]&&+metas()['y'+(y+1)]?y+1:y)},metaDe=()=>+metas()['y'+metaA()]||0;
 /* Menú: nombre, dibujo, valor que se ve en la lista y contenido */
 const AJ={
@@ -240,9 +251,9 @@ const AJ={
    <div class="fj"><span>Tamaño</span><div class="tmn"><button class="ib" data-a="lec" data-k="esc" data-v="-1" aria-label="Más pequeña" ${R.esc<=-4?'disabled':''}>−</button><b>${Math.round(100*1.09**R.esc)}%</b><button class="ib" data-a="lec" data-k="esc" data-v="1" aria-label="Más grande" ${R.esc>=8?'disabled':''}>+</button></div></div>
    <div class="fj"><span>Papel</span><div class="seg" role="group" aria-label="Papel">${Object.entries(Lector.TONOS).map(([k,t])=>`<button data-a="lec" data-k="tono" data-v="${k}" aria-pressed="${k===R.tono}">${t.n}</button>`).join('')}</div></div>${swi('ajTx','Textura de papel',R.tex,'data-a="lec" data-k="tex"')}`}},
   meta:{n:'Meta del año',i:'<path d="M6 21V4M6 5c4-2 7 2 12 0v9c-5 2-8-2-12 0"/>',v:()=>metaDe()?`${metaDe()} en ${metaA()}`:'',c:()=>{const g=metaDe(),y=metaA(),h=now0.getFullYear(),n=L().filter(b=>b.estado==='leido'&&String(b.fin||'').slice(0,4)===String(y)).length;return `<div class="seg" role="group" aria-label="Año de la meta">${[h,h+1].map(v=>`<button data-a="ma" data-v="${v}" aria-pressed="${v===y}">${v}</button>`).join('')}</div><div class="rgn mta"><button class="ib" data-a="mta" data-v="-1" aria-label="Un libro menos" ${g?'':'disabled'}>−</button><span class="rgv">${g||'–'}</span><button class="ib" data-a="mta" data-v="1" aria-label="Un libro más">+</button></div><p class="mtp">${g?`${g===1?'libro':'libros'} en ${y}.${y===h?` Llevas ${n}.`:''}`:`Sin meta para ${y}`}</p>`}},
-  avisos:{n:'Recordatorios',i:'<path d="M6.500 16V11a5.500 5.500 0 0 1 11 0v5l1.500 2h-14zM10 20.500a2 2 0 0 0 4 0"/>',v:p=>{if(!p.avisar)return 'No';const h=horasAv(p).flat();return new Set(h).size===1?fhora(h[0]):`${h.length} por semana`},c:p=>{const cur=enOrden('leyendo',L().filter(b=>b.estado==='leyendo'))[0],pg=cur&&+cur.pagina;return `${swi('ajAv','Recordarme leer',p.avisar,`data-a="aj" data-k="avisar" data-v="${p.avisar?'':1}"`)}
+  avisos:{n:'Recordatorios',i:'<path d="M6.500 16V11a5.500 5.500 0 0 1 11 0v5l1.500 2h-14zM10 20.500a2 2 0 0 0 4 0"/>',v:p=>{if(!p.avisar)return 'No';const h=horasAv(p).flat();return new Set(h).size===1?fhora(h[0]):`${h.length} por semana`},c:p=>`${swi('ajAv','Recordarme leer',p.avisar,`data-a="aj" data-k="avisar" data-v="${p.avisar?'':1}"`)}
    ${p.avisar?`${horasAv(p).map((hs,d)=>`<div class="fj hrs" role="group" aria-label="${DIAS[d]}"><span>${DIAS[d]}</span><div>${hs.map((h,i)=>`<span class="hr"><input type="time" id="hr_${d}_${i}" value="${esc(h)}" aria-label="${DIAS[d]}, aviso ${i+1}"><button class="ib" data-a="hrX" data-v="${d}_${i}" aria-label="Quitar el aviso de las ${fhora(h)} del ${DIAS[d].toLowerCase()}">×</button></span>`).join('')||'<span class="gri">Sin aviso</span>'}</div><button class="ib" id="hrM${d}" data-a="hrM" data-v="${d}" aria-label="Añadir un aviso el ${DIAS[d].toLowerCase()}" ${hs.length>=TOPEAV?'disabled':''}>+</button></div>`).join('')}
-   <div class="avi">${Arte.cara()}<div><b>${esc(p.gatoNombre)||'Lomo'}</b><p>${cur?pg&&cur.unidad!=='pct'?`Te guardé la página ${pg} de <i>${esc(cur.titulo)}</i>.`:`<i>${esc(cur.titulo)}</i> te está esperando.`:'¿Qué leemos hoy?'}</p></div><small>${proxAv(p)}</small></div><p class="sm gri">Te van a llegar así, como notificación, aunque Lomo esté cerrado. Todavía no se envían.</p>`:''}`}},
+   <div class="avi">${Arte.cara()}<div><b>${esc(p.gatoNombre)||'Lomo'}</b><p>${textoAv(t=>`<i>${esc(t)}</i>`)}</p></div><small>${proxAv(p)}</small></div>${avEste()}`:''}`},
   datos:{n:'Privacidad y datos',i:'<path d="M12 3.500l7 2.500v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/><path d="M9 12l2.200 2.200L15 10"/>',c:p=>`<div class="lgr"><p>No vendemos tus datos. A nadie, nunca.</p><p>Tus libros, notas y reseñas solo se usan para mostrártelos a ti.</p></div>${swi('ajUs','Compartir datos de uso',p.usoDatos,`data-a="aj" data-k="usoDatos" data-v="${p.usoDatos?'':1}"`)}<p class="sm gri exp">Qué pantallas se usan y qué falla, para mejorar la app. Sin tu nombre, tu correo, tus libros ni nada que escribas. Hoy Lomo no recoge ninguno.</p>
    <div class="fj"><span>Copia de tus datos</span><button class="lk" data-a="bajar">Descargar</button></div><a class="fj" target="_blank" rel="noopener" href="${LEGAL}#privacidad"><span>Política de privacidad</span><span class="lk">Leer</span></a>`},
   privacidad:{n:'Política de privacidad',i:'<path d="M7 3.500h7l4 4V20.500H7zM14 3.500v4h4M9.500 12h6M9.500 15.500h6"/>',u:'#privacidad'},
@@ -272,7 +283,7 @@ document.addEventListener('input',e=>{if(e.target.id==='cla_n')$('claR').classLi
 document.addEventListener('change',e=>{if(e.target.id==='claV'){for(const k of'anr')$('cla_'+k).type=e.target.checked?'text':'password';ojo()}});
 const VS=['inicio','librero','comprar','notas','estadisticas','ajustes'];
 const view=()=>{const h=location.hash.slice(1).split('-')[0].replace('calendario','estadisticas');return VS.includes(h)?h:'inicio'};
-function draw(){aplica();const v=view();for(const x of VS)$('v-'+x).hidden=x!==v;document.body.dataset.v=v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+function draw(){aplica();if(loaded&&perfil().avisoPush)Avisos.sincroniza(datosAv());const v=view();for(const x of VS)$('v-'+x).hidden=x!==v;document.body.dataset.v=v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   ({inicio:drawInicio,librero:drawLibrero,comprar:drawComprar,notas:drawNotas,estadisticas:drawEst,ajustes:drawAjustes})[v]();if(S.open)drawBook();if(Lector.r)Lector.refresca();
   const dlst=k=>[...new Set(L().map(b=>b[k]).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');put('autores',dlst('autor'))}
 function ponGenero(v=''){const ya=GEN.flatMap(g=>g[1]),q=ya.find(x=>norm(x)===norm(v));v=q||v;const m=[...new Set([...L().map(b=>b.genero),v==='+'?'':v].filter(x=>x&&!ya.some(y=>norm(y)===norm(x))))].sort((a,b)=>a.localeCompare(b,'es')),o=x=>`<option>${esc(x)}</option>`;
@@ -361,6 +372,9 @@ const A={
   aed:e=>{S.aed=e.v;draw();const i=$('aj_'+e.v);if(i){i.focus();i.select()}},aj:e=>guardaP({[e.k]:e.k==='avisar'?!!e.v:e.v}),
   lec:e=>{const r=Lector.pref;Lector.cambia({[e.k]:e.k==='esc'?r.esc+ +e.v:e.k==='tex'?!r.tex:e.v});draw()},
   ma:e=>{S.ma=+e.v;draw()},mta:e=>{const k='y'+metaA(),g=+(D.ajustes.get('metas')||{})[k]||0;save('ajustes','metas',{[k]:g?Math.max(0,Math.min(999,g+ +e.v)):12},!D.ajustes.has('metas'))},
+  avOn:async()=>{try{if(await Avisos.activar(datosAv())){guardaP({avisoPush:true});toast('Listo. Este aparato recibe los avisos.')}else if(Notification.permission!=='denied')toast('Falta permitir las notificaciones.')}catch{toast('No se pudieron activar los avisos. Revisa tu internet e inténtalo de nuevo.')}},
+  avPr:async()=>{try{toast(await Avisos.prueba()?'Enviado. Debe llegar en unos segundos.':'No se pudo enviar. Desactiva los avisos aquí y actívalos otra vez.')}catch{toast('No se pudo enviar. Revisa tu internet e inténtalo de nuevo.')}},
+  avNo:async()=>{await Avisos.quitar();toast('Este aparato ya no recibe avisos.')},
   hrX:e=>{const[d,i]=e.v.split('_'),h=horasAv(perfil());h[d].splice(i,1);if(!h.flat().length)return toast('Deja por lo menos un aviso, o apaga el recordatorio.');guardaAv(h);$('hrM'+d)?.focus()},
   /* Un día vacío copia las horas del último día anterior que tenga; si ya tiene, suma una hora distinta */
   hrM:e=>{const d=+e.v,h=horasAv(perfil());if(h[d].length>=TOPEAV)return;if(!h[d].length)h[d]=[...[1,2,3,4,5,6].map(i=>h[(d+7-i)%7]).find(x=>x.length)||['21:00']];else h[d]=[...h[d],[...h.flat(),'09:00','13:00','18:00','21:00','07:00'].find(x=>!h[d].includes(x))].sort();guardaAv(h)},
@@ -432,7 +446,7 @@ let rest=null;
 S.v0=location.hash;
 function start(s){if(s?.S){Object.assign(S,s.S);rest=s.d;for(const[i,v]of s.F||[]){const e=$(i);if(i==='fgenero')ponGenero(v);if(e){e.value=v;if(e.value!==v)e._w=v}}if(s.fo){fv();$('fT').textContent=S.edit?'Editar libro':'Añadir libro';$('dF').showModal()}}
   try{window.claude?.hot?.snapshot(snap)}catch{}draw();if(Cuenta.muestra){boot();if(location.hash==='#entrar')Entrada.abre();return}
-  Nube.alLlegar(draw);Cuenta.lista.then(()=>{S.sesion=Cuenta.correo;Entrada.entro();boot()});
+  Nube.alLlegar(draw);Avisos.alCambiar(()=>{if(loaded)draw()});Cuenta.lista.then(()=>{S.sesion=Cuenta.correo;Entrada.entro();boot()});
   Cuenta.estado.then(e=>{if(!e.dentro)Entrada.abre(e.clave?'clave':'entrar',e.falla);else if(e.nuevo)Entrada.abre('nombre')})}
 const aviso=t=>{$('aviso').hidden=!t;$('avisoT').textContent=t||''};
 async function boot(){

@@ -1,0 +1,12 @@
+{
+  // El nombre tiene que ser igual al del proyecto en Cloudflare
+  "name": "lomo-avisos",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "PROYECTO": "lumo-b4107" },
+  "durable_objects": { "bindings": [{ "name": "AVISOS", "class_name": "Avisos" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Avisos"] }],
+  "observability": { "enabled": true }
+}

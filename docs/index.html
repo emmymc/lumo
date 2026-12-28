@@ -5,13 +5,14 @@
 <link rel="icon" href="icono/lomo-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="icono/lomo.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icono/lomo-180.png">
+<link rel="manifest" href="invitacion/app.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 /* Si el navegador guardó una versión vieja de Lomo, carga la nueva sola. No interrumpe a quien ya empezó ni un enlace del correo. */
-(async () => { const V = '05ceb434ae'; try { const n = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (/^[0-9a-f]{10}$/.test(n) && n !== V && sessionStorage.lomoV !== n && performance.now() < 5000 && !/oobCode/.test(location.search)) { sessionStorage.lomoV = n; location.reload(); } } catch { } })();
+(async () => { const V = '0153394fe4'; try { const n = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (/^[0-9a-f]{10}$/.test(n) && n !== V && sessionStorage.lomoV !== n && performance.now() < 5000 && !/oobCode/.test(location.search)) { sessionStorage.lomoV = n; location.reload(); } } catch { } })();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Serif+Display&family=Urbanist:wght@800&family=Literata:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="estilos.css?v=05ceb434ae">
+<link rel="stylesheet" href="estilos.css?v=0153394fe4">
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rug" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
 
@@ -112,13 +113,14 @@
 <div id="bolsa" class="ln" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8h13l1 10.500a1.500 1.500 0 0 1-1.500 1.500H6a1.500 1.500 0 0 1-1.500-1.500zM9 10.500V7a3 3 0 0 1 6 0v3.500"/></svg><span id="bolT">¡Ya lo compré!</span></div>
 <div id="toast" role="status" popover="manual"></div>
 
-<script src="vendor/firebase-app-compat.js?v=05ceb434ae"></script>
-<script src="vendor/firebase-auth-compat.js?v=05ceb434ae"></script>
-<script src="vendor/firebase-firestore-compat.js?v=05ceb434ae"></script>
-<script src="firebase-config.js?v=05ceb434ae"></script>
-<script src="nube.js?v=05ceb434ae"></script>
-<script src="arte.js?v=05ceb434ae"></script>
-<script src="lector.js?v=05ceb434ae"></script>
-<script src="entrada.js?v=05ceb434ae"></script>
-<script src="app.js?v=05ceb434ae"></script>
+<script src="vendor/firebase-app-compat.js?v=0153394fe4"></script>
+<script src="vendor/firebase-auth-compat.js?v=0153394fe4"></script>
+<script src="vendor/firebase-firestore-compat.js?v=0153394fe4"></script>
+<script src="firebase-config.js?v=0153394fe4"></script>
+<script src="nube.js?v=0153394fe4"></script>
+<script src="avisos.js?v=0153394fe4"></script>
+<script src="arte.js?v=0153394fe4"></script>
+<script src="lector.js?v=0153394fe4"></script>
+<script src="entrada.js?v=0153394fe4"></script>
+<script src="app.js?v=0153394fe4"></script>
 </body></html>

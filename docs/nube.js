@@ -69,6 +69,7 @@ window.Nube = (() => {
   const confirmaClave = c => junta(auth.currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, c)));
   const cuenta = {
     muestra: false, lista, estado,
+    token: () => auth.currentUser.getIdToken(),
     get correo() { return auth.currentUser?.email || ''; },
     get conClave() { return !!clave(); },
     /* Devuelve { dentro, nuevo } si había un enlace abierto esperando el correo */
@@ -84,6 +85,7 @@ window.Nube = (() => {
     async cambiarClave(actual, nueva) { await confirmaClave(actual); await auth.currentUser.updatePassword(nueva); },
     async cambiarCorreo(correo) { await auth.currentUser.verifyBeforeUpdateEmail(correo, vuelta()); },
     salir: () => cierra(async () => {
+      await window.Avisos?.quitar();
       if (navigator.onLine) await Promise.race([fs.waitForPendingWrites(), new Promise(r => setTimeout(r, 5000))]);
       await auth.signOut();
     }),
@@ -92,6 +94,7 @@ window.Nube = (() => {
       if (clave()) await confirmaClave(c);
       else if (Date.now() - Date.parse(auth.currentUser.metadata.lastSignInTime) > 4 * 60000) throw error('auth/requires-recent-login');
       const b = base();
+      if ((await b.collection('ajustes').doc('perfil').get()).data()?.avisoPush) await Avisos.borrar();
       for (const a of (await b.collection('archivos').get({ source: 'server' })).docs) await quita(a.ref, a.data().partes);
       for (const k of COLS) { const ds = (await b.collection(k).get({ source: 'server' })).docs; for (let i = 0; i < ds.length; i += 400) { const w = fs.batch(); ds.slice(i, i + 400).forEach(d => w.delete(d.ref)); await w.commit(); } }
       await b.delete(); await auth.currentUser.delete();
