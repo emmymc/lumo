@@ -26,4 +26,5 @@ Portadas y libros van en Firestore, partidos en pedazos de 900 KB, para no neces
 npm install
 npm run serve      # http://127.0.0.1:8080
 npm test           # abre los emuladores y corre las pruebas
+npm run version    # siempre antes de subir cambios: así cada navegador carga los archivos nuevos
 ```

@@ -97,3 +97,10 @@ test('el gatito no se mueve de su sitio al taparse los ojos', async ({ page }) =
     await page.click('[data-e=ver]'); await expect(page.locator('#eGatito svg')).toHaveClass(/tapa/); expect(await sitio('#eGatito')).toBe(a);
   }
 });
+test('la versión está al día y una página vieja se actualiza sola', async ({ page }) => {
+  require('child_process').execFileSync('node', [path.join(__dirname, '../scripts/version.js'), '--revisa']);
+  const v = fs.readFileSync(path.join(__dirname, '../docs/version.txt'), 'utf8').trim(), html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8'); let vistas = 0;
+  await page.route(u => u.pathname === '/', r => r.fulfill({ contentType: 'text/html', body: ++vistas === 1 ? html.replaceAll(v, '0123456789').replace('</body>', '<i id="vieja"></i></body>') : html }));
+  await page.goto(U); await expect.poll(() => vistas).toBe(2); await expect(page.locator('#dE')).toBeVisible(); await expect(page.locator('#vieja')).toHaveCount(0);
+  expect(await page.locator('link[href^="estilos.css"]').getAttribute('href')).toBe('estilos.css?v=' + v); await page.waitForTimeout(800); expect(vistas).toBe(2);
+});
