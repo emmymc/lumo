@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Lomo</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#fffcf6,#191012);color:light-dark(#221a18,#f5eadb);font:17px/1.5 system-ui,sans-serif;text-align:center}h1{font:400 44px/1.1 Georgia,serif;margin:0 0 10px}p{margin:0 0 26px}button{border:0;border-radius:99px;background:#5c0f1f;color:#fff8ec;font:20px Georgia,serif;padding:12px 28px;cursor:pointer}</style></head>
+<body><div><h1>Sin conexión</h1><p>Lomo necesita internet para abrir.</p><button id="b">Reintentar</button></div>
+<script>b.onclick = () => { location.href = new URLSearchParams(location.search).get('u'); };</script></body></html>

@@ -1,0 +1,83 @@
+{
+  "name": "lomo-escritorio",
+  "productName": "Lomo",
+  "version": "1.0.0",
+  "description": "Lomo para computadora",
+  "author": "emmymc",
+  "homepage": "https://emmymc.github.io/lumo/",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "mac": "electron-builder --mac --publish never",
+    "win": "electron-builder --win --publish never",
+    "linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.emmymc.lomo",
+    "productName": "Lomo",
+    "copyright": "emmymc",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "sin-conexion.html",
+      "iconos/windows.png"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.books",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Lomo-Mac.${ext}",
+      "icon": "iconos/mac.png"
+    },
+    "dmg": {
+      "title": "Lomo"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "Lomo-Windows.${ext}",
+      "icon": "iconos/windows.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lomo"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility",
+      "artifactName": "Lomo-Linux.${ext}",
+      "icon": "iconos/windows.png"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/emmymc/lumo.git"
+  }
+}

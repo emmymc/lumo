@@ -1,0 +1,110 @@
+# Hace los instaladores de Lomo (Mac, Windows y Android) y los publica en Releases.
+# Corre cuando cambia algo en desktop/ o android/, o a mano en la pestaña Actions. Fuera de main solo los prueba, no los publica.
+name: Apps
+
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'android/**'
+      - '.github/workflows/apps.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: mac
+          - os: windows-latest
+            target: win
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.target }}
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.exe
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      # Llave de firma: con los secretos ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD (alias "lomo")
+      # una versión nueva se instala sobre la anterior. Sin ellos, cada vez se hace una llave nueva.
+      - name: Llave de firma
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSPASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > firma.jks
+            echo "FIRMA_CLAVE=$KSPASS" >> "$GITHUB_ENV"
+          else
+            KEY=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore firma.jks -storepass "$KEY" -keypass "$KEY" -alias lomo \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lomo emmymc"
+            echo "::add-mask::$KEY"
+            echo "FIRMA_CLAVE=$KEY" >> "$GITHUB_ENV"
+          fi
+      - name: Build APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export VERSION_NAME=$(node -p "require('../desktop/package.json').version")
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Lomo-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-android
+          path: Lomo-Android.apk
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: Lomo ${{ steps.v.outputs.version }}
+          make_latest: true
+          files: installers/*
+          body: |
+            Escoge tu aparato e instala con los pasos de https://emmymc.github.io/lumo/invitacion/
+
+            Las apps abren siempre la versión más nueva de Lomo; no hay que volver a descargarlas con cada cambio.
