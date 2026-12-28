@@ -75,3 +75,16 @@ test('cambiar contraseña y borrar la cuenta con sus datos', async ({ page }) =>
   expect((await entra(correo, 'otraclave9')).error).toBeTruthy();
   for (const c of ['libros', 'ajustes', 'archivos']) expect((await lee(`users/${localId}/${c}`, 'owner')).j.documents).toBeUndefined();
 });
+test('traer los datos del Lomo anterior, sin pisar lo nuevo', async ({ page }) => {
+  await page.goto('/traer/?emulador'); await expect(page.locator('#t')).toContainText('Primero entra');
+  const correo = await crea(page), d = { lomo: 1, libros: { uno: { titulo: 'Libro traído', autor: 'X', estado: 'porleer', unidad: 'pct', color: 1, ts: 1, archivo: 'arch1', archivoTipo: 'epub', archivoBytes: 9, portada: 'foto1' } }, notas: {}, diario: {}, ajustes: { perfil: { color: 'bosque', gatoNombre: 'Viejo' }, orden: { porleer: ['uno'] } },
+    archivos: { arch1: { tipo: 'application/json', b64: Buffer.from(JSON.stringify({ v: 1, caps: [{ t: 'Uno', h: '<p>Texto traído</p>' + '<p>relleno</p>'.repeat(90000) }], imgs: {} })).toString('base64') }, foto1: { tipo: 'image/jpeg', b64: fs.readFileSync(path.join(__dirname, '../docs/portadas/emma.jpg')).toString('base64') } } };
+  if (process.env.PAQUETE) Object.assign(d, JSON.parse(fs.readFileSync(process.env.PAQUETE)));
+  const n = Object.keys(d.libros).length, arch = { name: 'lomo-mis-libros.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(d)) };
+  await page.goto('/traer/?emulador'); await page.setInputFiles('#f', arch); await expect(page.locator('#t')).toContainText(`Listo: ${n} libros`, { timeout: 15000 });
+  await page.reload(); await expect(page.locator('#l')).toBeVisible(); await page.setInputFiles('#f', arch); await expect(page.locator('#t')).toContainText('ya estaban', { timeout: 15000 });
+  const { localId, idToken } = await entra(correo), p = (await lee(`users/${localId}/ajustes/perfil`, idToken)).j.fields; expect(p.gatoNombre.stringValue).toBe('Misu'); expect(p.color.stringValue).toBe('bosque');
+  await page.goto(U + '#librero'); await expect(page.locator('#v-librero .sl[data-bk]')).toHaveCount(n); await page.waitForTimeout(500); if (process.env.PAQUETE) await page.screenshot({ path: '/home/user/shots/traido.png' });
+  const x = Object.values(d.libros).filter(b => b.archivo).pop(); await page.click(`.spine[aria-label^="${x.titulo}"]`); await page.waitForTimeout(500); await page.click('#dL [data-a=leer]'); await page.waitForFunction(() => { const s = document.getElementById('rStage'); return s.textContent.trim().length > 5 || [...s.querySelectorAll('img')].some(i => i.naturalWidth > 50); }, null, { timeout: 15000 });
+  if (process.env.PAQUETE) { await page.waitForTimeout(1200); await page.screenshot({ path: '/home/user/shots/leido.png' }); }
+});

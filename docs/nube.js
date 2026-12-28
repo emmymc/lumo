@@ -105,10 +105,10 @@ window.Nube = (() => {
   const bytes = u => firebase.firestore.Blob.fromUint8Array(u);
   async function quita(ref, partes = 0) { for (let i = 0; i < partes; i++) await ref.collection('partes').doc(String(i)).delete(); await ref.delete(); }
   const archivos = {
-    async upload(blob, { type } = {}) {
+    async upload(blob, { type, id } = {}) {
       if (blob.size > TOPE) throw error('too_large');
       if (!navigator.onLine) throw error('store_unavailable');
-      const ref = base().collection('archivos').doc(), u = new Uint8Array(await blob.arrayBuffer()), tipo = type || blob.type, n = u.length > PARTE ? Math.ceil(u.length / PARTE) : 0;
+      const ref = id ? base().collection('archivos').doc(id) : base().collection('archivos').doc(), u = new Uint8Array(await blob.arrayBuffer()), tipo = type || blob.type, n = u.length > PARTE ? Math.ceil(u.length / PARTE) : 0;
       try {
         for (let i = 0; i < n; i++) await ref.collection('partes').doc(String(i)).set({ d: bytes(u.slice(i * PARTE, (i + 1) * PARTE)) });
         await ref.set({ tipo, bytes: u.length, partes: n, ...(n ? {} : { d: bytes(u) }) });

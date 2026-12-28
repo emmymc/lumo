@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Traer mis libros a Lomo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;background:#fffcf6;color:#231815;font:17px/1.5 'Instrument Sans',sans-serif;text-align:center}h1{font:400 44px/1.1 'Instrument Serif',serif;margin:0}p{margin:0;max-width:34em}label,.ir{background:#5c0f1f;color:#f7eedd;border-radius:99px;padding:14px 28px;font:22px 'Instrument Serif',serif;cursor:pointer;text-decoration:none}label:focus-within{outline:3px solid #e4672a;outline-offset:3px}input{position:absolute;opacity:0;width:1px;height:1px}[hidden]{display:none}</style></head><body>
+<h1>Trae tus libros</h1><p id="t" role="status">Un momento…</p>
+<label id="l" hidden>Escoger archivo<input id="f" type="file" accept=".json,application/json"></label><a class="ir" id="ir" href="../" hidden>Abrir Lomo</a>
+<script src="../vendor/firebase-app-compat.js"></script><script src="../vendor/firebase-auth-compat.js"></script><script src="../vendor/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script><script src="../nube.js"></script>
+<script>
+/* Pasa a la cuenta abierta los datos del Lomo anterior. Se puede repetir: nunca cambia lo que ya está en la cuenta. */
+const $ = i => document.getElementById(i), di = t => $('t').textContent = t;
+$('ir').href = '../' + (/emulador/.test(location.search) ? '?emulador' : '');
+Nube.cuenta.estado.then(e => {
+  if (!e.dentro) { di('Primero entra a tu cuenta en Lomo. Después vuelve a esta página.'); $('ir').hidden = false; return; }
+  di(`Se guardarán en la cuenta ${Nube.cuenta.correo}.`); $('l').hidden = false;
+});
+$('f').onchange = async () => {
+  const f = $('f').files[0]; if (!f) return; $('l').hidden = true;
+  try {
+    let d; try { d = JSON.parse(await f.text()); } catch { } if (d?.lomo !== 1) throw 'Ese no es el archivo de Lomo. Escoge lomo-mis-libros.json.';
+    if (!navigator.onLine) throw 'No hay internet. Prueba otra vez cuando vuelva.';
+    const base = firebase.firestore().doc('users/' + firebase.auth().currentUser.uid), srv = { source: 'server' }, as = await claude.use('assets'), L = Object.entries(d.archivos);
+    for (const [i, [id, a]] of L.entries()) {
+      di(`Guardando archivos: ${i + 1} de ${L.length}…`);
+      if (!(await base.collection('archivos').doc(id).get(srv)).exists) await as.upload(new Blob([Uint8Array.from(atob(a.b64), c => c.charCodeAt(0))], { type: a.tipo }), { type: a.tipo, id });
+    }
+    di('Guardando tus libros…'); let n = 0;
+    for (const c of ['ajustes', 'diario', 'notas', 'libros']) for (const [id, v] of Object.entries(d[c])) {
+      const r = base.collection(c).doc(id), y = await r.get(srv);
+      if (!y.exists) { await r.set(v); if (c === 'libros') n++; } else if (c === 'ajustes') await r.set({ ...v, ...y.data() });
+    }
+    di(n ? `Listo: ${n} libros en tu cuenta.` : 'Tus libros ya estaban en tu cuenta. No cambié nada.'); $('ir').hidden = false;
+  } catch (e) { di(typeof e === 'string' ? e : 'No se pudo terminar. Prueba otra vez: sigue donde se quedó.'); $('f').value = ''; $('l').hidden = false; }
+};
+</script></body></html>
