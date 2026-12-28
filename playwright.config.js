@@ -1,0 +1,1 @@
+module.exports = { testDir: 'tests', fullyParallel: true, workers: 4, timeout: 40000, use: { baseURL: 'http://127.0.0.1:8080', locale: 'es-DO' }, webServer: { command: 'node tests/servir.js 8080', url: 'http://127.0.0.1:8080', reuseExistingServer: true } };

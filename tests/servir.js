@@ -1,0 +1,3 @@
+const http = require('http'), fs = require('fs'), path = require('path');
+const R = path.resolve(process.argv[3] || path.join(__dirname, '../docs')), M = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg' };
+http.createServer((q, r) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(R) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': M[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(fs.readFileSync(p)); }).listen(+process.argv[2] || 8080, '127.0.0.1');
