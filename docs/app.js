@@ -363,7 +363,10 @@ document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')crece(e.t
 {const oye=(g,s)=>{clearTimeout(g._t);g.classList.toggle('oye',s)},de=n=>n?.closest?.('.gt');
 document.addEventListener('pointerover',e=>{const g=de(e.target);if(g&&e.pointerType==='mouse'&&de(e.relatedTarget)!==g)oye(g,true)});
 document.addEventListener('pointerout',e=>{const g=de(e.target);if(g&&e.pointerType==='mouse'&&de(e.relatedTarget)!==g)oye(g,false)});
-document.addEventListener('click',e=>{const g=de(e.target);if(g&&e.pointerType!=='mouse'){oye(g,false);void g.getBoundingClientRect();oye(g,true);g._t=setTimeout(()=>oye(g,false),2200)}})}
+/* El toque se mide con pointerdown y pointerup: Safari en iPhone no manda "click" al documento si lo tocado no es un botón o un enlace */
+let q=null;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const g=e.isPrimary&&de(e.target);q=g?{g,id:e.pointerId,x:e.clientX,y:e.clientY}:null});
+document.addEventListener('pointercancel',()=>q=null);
+document.addEventListener('pointerup',e=>{const t=q;if(!t||e.pointerId!==t.id)return;q=null;const g=t.g;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;oye(g,false);void g.getBoundingClientRect();oye(g,true);g._t=setTimeout(()=>oye(g,false),2200)})}
 const A={
   modo:e=>{S.modo=e.v;draw()},irMes:e=>{S.m=+e.v;S.modo='mes';scrollTo({top:0,behavior:quieto()?'auto':'smooth'});draw()},
   per:e=>{const v=+e.v;if(!v){S.y=now0.getFullYear();S.m=now0.getMonth();S.dia=iso()}else if(S.modo==='ano')S.y+=v;else{const d=new Date(S.y,S.m+v,1);S.y=d.getFullYear();S.m=d.getMonth()}const h=iso();if(new Date(S.y,S.m,1)>now0){S.m=now0.getMonth()}S.dia=h.startsWith(S.y+'-'+mm(S.m))?h:S.y+'-'+mm(S.m)+'-01';draw()},

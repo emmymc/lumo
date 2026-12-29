@@ -134,3 +134,16 @@ test('recordatorios: respeta la hora y los días guardados antes', async ({ page
   await page.evaluate(() => firebase.firestore().doc(`users/${firebase.auth().currentUser.uid}/ajustes/perfil`).update({ avisar: true, avisoHora: '20:00', avisoDias: [1, 4] })); await expect(page.locator('.hrs')).toHaveCount(7);
   expect(await page.locator('.hrs').evaluateAll(x => x.map(r => [...r.querySelectorAll('input')].map(i => i.value).join()))).toEqual(['', '20:00', '', '', '20:00', '', '']);
 });
+test.describe('en el teléfono', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('los gatitos reaccionan al toque aunque no llegue el clic, como en Safari del iPhone', async ({ page }) => {
+    await page.addInitScript(() => addEventListener('click', e => { if (e.target.closest?.('.gt')) e.stopImmediatePropagation(); }, true));
+    await crea(page);
+    for (const [v, s] of [['inicio', '#gatoC .gt'], ['librero', '#v-librero .gt'], ['comprar', '.gt.bolsa'], ['notas', '.gt.cuaderno']]) {
+      await page.goto(U + '#' + v); const g = page.locator(s).first(); await expect(g).toBeVisible(); await expect(g).not.toHaveClass(/oye/);
+      await g.tap(); await expect(g).toHaveClass(/oye/); await expect(g).not.toHaveClass(/oye/, { timeout: 4000 });
+    }
+    const g = page.locator('.gt.cuaderno'), q = await g.boundingBox(), x = q.x + q.width / 2, y = q.y + q.height / 2, c = await page.context().newCDPSession(page), t = (type, dy) => c.send('Input.dispatchTouchEvent', { type, touchPoints: dy === undefined ? [] : [{ x, y: y - dy }] });
+    await t('touchStart', 0); for (const d of [10, 30, 60]) await t('touchMove', d); await t('touchEnd'); await page.waitForTimeout(150); await expect(g).not.toHaveClass(/oye/);
+  });
+});
