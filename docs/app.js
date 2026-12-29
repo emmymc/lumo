@@ -213,7 +213,9 @@ function drawBook(){
 }
 /* ---------- Ajustes ---------- */
 const TEMAS={vino:['Vino','#5c0f1f'],bosque:['Bosque','#1f4636'],noche:['Noche','#1c3650'],ciruela:['Ciruela','#4d2347'],canela:['Canela','#84391a']};
-const perfil=()=>D.ajustes.get('perfil')||(loaded?{}:ls.perfil||{}),guardaP=p=>save('ajustes','perfil',p,!D.ajustes.has('perfil'));
+const perfil=()=>D.ajustes.get('perfil')||(loaded?{}:ls.perfil||{}),guardaP=p=>{if(loaded||D.ajustes.has('perfil'))return save('ajustes','perfil',p,!D.ajustes.has('perfil'));
+  /* Los datos aún no llegan: guardar ya lo tomaría por un perfil nuevo y borraría lo demás. Se ve enseguida y se guarda al cargar. */
+  S.pperf={...S.pperf,...p};ls.perfil={...ls.perfil,...p};keep();draw()};
 function aplica(){const p=perfil(),h=document.documentElement;h.dataset.tema=p.tema||'auto';for(const e of[h,document.body])p.tema&&p.tema!=='auto'?e.style.setProperty('color-scheme',p.tema==='oscuro'?'dark':'light','important'):e.style.removeProperty('color-scheme');h.dataset.color=TEMAS[p.color]?p.color:'vino';if(h._g!==p.gatoColor||!h._g){h._g=p.gatoColor||'tinta';for(const x of Arte.pelo(h._g).split(';')){const[k,v]=x.split(':');h.style.setProperty(k,v)}$('yo').innerHTML=Arte.cara()}if(loaded&&ls._p!==JSON.stringify(p)){ls._p=JSON.stringify(p);ls.perfil=p;keep()}}
 const gatos=(k,at)=>Object.entries(Arte.GATOS).map(([i,g])=>`<button type="button" ${at} data-v="${i}" aria-pressed="${i===k}">${Arte.cara(i)}<span>${g.n}</span></button>`).join('');
 const segm=(l,k,o,v)=>`<div class="seg" role="group" aria-label="${l}">${o.map(([x,n])=>`<button data-a="aj" data-k="${k}" data-v="${x}" aria-pressed="${x===v}">${n}</button>`).join('')}</div>`;
@@ -371,7 +373,7 @@ const A={
   bajar:async()=>{const sin=o=>{const{id,...r}=o;return r},t=c=>Object.fromEntries([...D[c]].map(([k,v])=>[k,sin(v)]));if(!dl)return toast('Ahora mismo no se puede descargar.');try{await dl.save({filename:'lomo-mis-datos.json',data:new Blob([JSON.stringify({fecha:iso(),libros:t('libros'),notas:t('notas'),diario:t('diario'),ajustes:t('ajustes')},null,2)],{type:'application/json'})});toast('Copia descargada.')}catch(e){if(e?.code!=='declined')toast('No se pudo descargar la copia.')}},
   aed:e=>{S.aed=e.v;draw();const i=$('aj_'+e.v);if(i){i.focus();i.select()}},aj:e=>guardaP({[e.k]:e.k==='avisar'?!!e.v:e.v}),
   lec:e=>{const r=Lector.pref;Lector.cambia({[e.k]:e.k==='esc'?r.esc+ +e.v:e.k==='tex'?!r.tex:e.v});draw()},
-  ma:e=>{S.ma=+e.v;draw()},mta:e=>{const k='y'+metaA(),g=+(D.ajustes.get('metas')||{})[k]||0;save('ajustes','metas',{[k]:g?Math.max(0,Math.min(999,g+ +e.v)):12},!D.ajustes.has('metas'))},
+  ma:e=>{S.ma=+e.v;draw()},mta:e=>{if(!loaded)return;const k='y'+metaA(),g=+(D.ajustes.get('metas')||{})[k]||0;save('ajustes','metas',{[k]:g?Math.max(0,Math.min(999,g+ +e.v)):12},!D.ajustes.has('metas'))},
   avOn:async()=>{try{if(await Avisos.activar(datosAv())){guardaP({avisoPush:true});toast('Listo. Este aparato recibe los avisos.')}else if(Notification.permission!=='denied')toast('Falta permitir las notificaciones.')}catch{toast('No se pudieron activar los avisos. Revisa tu internet e inténtalo de nuevo.')}},
   avPr:async()=>{try{toast(await Avisos.prueba()?'Enviado. Debe llegar en unos segundos.':'No se pudo enviar. Desactiva los avisos aquí y actívalos otra vez.')}catch{toast('No se pudo enviar. Revisa tu internet e inténtalo de nuevo.')}},
   avNo:async()=>{await Avisos.quitar();toast('Este aparato ya no recibe avisos.')},
@@ -452,7 +454,7 @@ const aviso=t=>{$('aviso').hidden=!t;$('avisoT').textContent=t||''};
 async function boot(){
   const tm=setTimeout(()=>aviso('Tu librero está tardando en cargar. Sigo intentando.'),10000);
   claudeUse('assets').then(a=>{assets=a;fv();$('subir').hidden=!a;draw()});claudeUse('downloads').then(d=>{dl=d;$('imG').hidden=!d});
-  db=await dbP;const got=new Set,ready=()=>{loaded=true;draw();if(rest){for(const[i,v]of rest)if($(i))$(i).value=v;rest=null;rgPon()}};
+  db=await dbP;const got=new Set,ready=()=>{loaded=true;const pp=S.pperf;S.pperf=null;pp?guardaP(pp):draw();if(rest){for(const[i,v]of rest)if($(i))$(i).value=v;rest=null;rgPon()}};
   if(!db){clearTimeout(tm);aviso('Ahora mismo no hay conexión con tus datos: lo que escribas aquí no se guardará.');return ready()}
   for(const c in D)db.collection(c).onSnapshot(s=>{
     const m=new Map;for(const d of s.docs)m.set(d.id,{...d.data(),id:d.id});

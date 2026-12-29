@@ -134,3 +134,12 @@ test('recordatorios: respeta la hora y los días guardados antes', async ({ page
   await page.evaluate(() => firebase.firestore().doc(`users/${firebase.auth().currentUser.uid}/ajustes/perfil`).update({ avisar: true, avisoHora: '20:00', avisoDias: [1, 4] })); await expect(page.locator('.hrs')).toHaveCount(7);
   expect(await page.locator('.hrs').evaluateAll(x => x.map(r => [...r.querySelectorAll('input')].map(i => i.value).join()))).toEqual(['', '20:00', '', '', '20:00', '', '']);
 });
+test('un ajuste cambiado antes de que lleguen los datos no borra los demás', async ({ page }) => {
+  const correo = await crea(page), { localId, idToken } = await entra(correo), nube = async () => (await lee(`users/${localId}/ajustes/perfil`, idToken)).j.fields || {};
+  await expect.poll(async () => (await nube()).gatoNombre?.stringValue).toBe('Misu');
+  /* Los datos tardan: la app se dibuja con lo guardado en el aparato */
+  await page.route(/nube\.js/, async r => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replace('onSnapshot: (ok, mal) =>', 'onSnapshot: (ok, mal) => window.sueltaDatos ? 0 : (window.esperan ||= []).push(() =>').replace('if (!saliendo) mal(e); }) })', 'if (!saliendo) mal(e); })) })') }); });
+  await page.goto('/?emulador&lento#ajustes-avisos'); await page.waitForFunction(() => window.esperan?.length === 4); await page.click('[data-k=avisar]'); await expect(page.locator('.hrs')).toHaveCount(7);
+  await page.evaluate(() => esperan.forEach(f => f())); await expect.poll(async () => (await nube()).avisar?.booleanValue).toBe(true);
+  expect((await nube()).gatoNombre?.stringValue).toBe('Misu'); expect((await nube()).nombre?.stringValue).toBe('Ana'); await expect(page.locator('.hrs')).toHaveCount(7);
+});
