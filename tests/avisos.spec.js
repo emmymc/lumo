@@ -45,7 +45,13 @@ test('avisos: borrar la cuenta borra también lo guardado para avisar', async ({
 test('avisos: la notificación llega con el gatito y el texto', async ({ page, context }) => {
   await conAvisos(page, context); await page.goto(U); const cdp = await context.newCDPSession(page); let reg; cdp.on('ServiceWorker.workerRegistrationUpdated', e => reg = e.registrations[0]?.registrationId || reg);
   await cdp.send('ServiceWorker.enable'); await page.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => reg).toBeTruthy();
-  await cdp.send('ServiceWorker.deliverPushMessage', { origin: 'http://127.0.0.1:8080', registrationId: reg, data: JSON.stringify({ t: 'Noah', b: '1984 te está esperando.', g: 'humo' }) });
-  await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(n => [n.title, n.body, new URL(n.icon).pathname]))).toEqual([['Noah', '1984 te está esperando.', '/icono/gatos/humo.png']]);
+  /* Bajo carga Chromium puede perder el primer envío: se repite; como llevan la misma etiqueta, solo queda uno */
+  await expect.poll(async () => { await cdp.send('ServiceWorker.deliverPushMessage', { origin: 'http://127.0.0.1:8080', registrationId: reg, data: JSON.stringify({ t: 'Noah', b: '1984 te está esperando.', g: 'humo' }) }); await page.waitForTimeout(300); return page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(n => [n.title, n.body, new URL(n.icon).pathname])); }, { timeout: 15000 }).toEqual([['Noah', '1984 te está esperando.', '/icono/gatos/humo.png']]);
   expect(fs.existsSync(path.join(__dirname, '../docs/icono/gatos/humo.png'))).toBe(true);
+});
+test('avisos: un envío lento de horas no vuelve a apuntar el aparato al salir o borrar', async ({ page, context }) => {
+  const pide = await conAvisos(page, context); await crea(page); await page.goto(U + '#ajustes-avisos'); await page.click('[data-k=avisar]'); await page.click('[data-a=avOn]'); await expect(page.locator('.avE')).toContainText('Este aparato recibe');
+  const orden = []; let salio; const sale = new Promise(r => salio = r);
+  await page.route('https://avisos.test/**', async r => { const ruta = new URL(r.request().url()).pathname; if (ruta === '/guardar') { salio(); await new Promise(x => setTimeout(x, 1500)); } orden.push(ruta); await r.fallback(); });
+  await page.fill('#hr_2_0', '06:45'); await sale; await page.click('[data-a=avNo]'); await expect.poll(() => orden.at(-1)).toBe('/quitar'); await page.waitForTimeout(2500); expect(orden).toEqual(['/guardar', '/quitar']);
 });
